@@ -1,0 +1,803 @@
+@import "tailwindcss";
+
+@theme {
+  /* ─── Typography ───────────────────────────────────────────────
+     IBM Plex superfamily, loaded via next/font in app/layout.tsx.
+     The CSS vars (--font-plex-*) are injected on <html> at runtime. */
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  --font-display: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* ─── Industrial Precision Palette (LOCKED — same colors) ──────── */
+  --color-brand-primary: #8ed5ff;
+  --color-brand-on-primary: #00354a;
+  --color-brand-primary-container: #38bdf8;
+  --color-brand-on-primary-container: #004965;
+
+  /* Elevation ramp (lowest → highest). lowest/low complete the existing
+     navy ramp — same hue family, no new colors introduced. */
+  --color-industrial-surface-lowest: #070b18;
+  --color-industrial-bg: #0b1326;
+  --color-industrial-surface-low: #10192e;
+  --color-industrial-surface: #171f33;
+  --color-industrial-surface-high: #222a3d;
+  --color-industrial-surface-highest: #2d3449;
+  --color-industrial-outline: #3e484f;
+  --color-industrial-text: #dae2fd;
+  --color-industrial-text-muted: #bdc8d1;
+
+  --color-status-success: #4ade80;
+  --color-status-warning: #ffb960;
+  --color-status-error: #ffb4ab;
+
+  /* standard mappings to fix build errors */
+  --color-background: var(--color-industrial-bg);
+  --color-on-background: var(--color-industrial-text);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BASE
+   ════════════════════════════════════════════════════════════════ */
+@layer base {
+  :root {
+    /* Standardized geometry & elevation tokens */
+    --radius-pill: 9999px;
+    --radius-badge: 0.25rem;   /* 4px  */
+    --radius-control: 0.5rem;  /* 8px  */
+    --radius-card: 0.75rem;    /* 12px */
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 1px rgba(0, 0, 0, 0.18);
+    --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+  }
+
+  html {
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-industrial-bg);
+    color: var(--color-industrial-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Numbers read like an instrument cluster everywhere they appear */
+  .font-mono,
+  code,
+  kbd {
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  /* Visible, consistent keyboard focus (quality floor) */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    color: var(--color-industrial-text);
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-industrial-outline);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-industrial-surface-highest);
+    background-clip: padding-box;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-industrial-outline) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   COMPONENTS  (the standardized design language)
+   ════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ── Signature: faint engineering / blueprint grid backdrop ────── */
+  .app-grid {
+    background-color: var(--color-industrial-bg);
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-industrial-outline) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-industrial-outline) 9%, transparent) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-position: -1px -1px;
+  }
+
+  /* ── Surfaces ──────────────────────────────────────────────────── */
+  .industrial-card {
+    background-color: var(--color-industrial-surface);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .industrial-card:hover {
+    border-color: color-mix(in srgb, var(--color-brand-primary) 28%, var(--color-industrial-outline));
+  }
+
+  .surface-card {
+    background-color: var(--color-industrial-surface);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .glass-panel {
+    background-color: color-mix(in srgb, var(--color-industrial-surface) 55%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in srgb, var(--color-industrial-outline) 70%, transparent);
+    border-radius: var(--radius-card);
+  }
+
+  /* ── Typographic roles ─────────────────────────────────────────── */
+  .label-caps {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-industrial-text-muted);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: color-mix(in srgb, var(--color-brand-primary) 80%, var(--color-industrial-text-muted));
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-industrial-text);
+  }
+  .page-subtitle {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-industrial-text-muted);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-industrial-text);
+  }
+  .data-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Page header pattern (consistent across every screen) ──────── */
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  /* ── KPI / stat tiles ──────────────────────────────────────────── */
+  .kpi-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-industrial-surface);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 1.25rem;
+    transition: border-color 0.2s ease;
+  }
+  .kpi-card:hover {
+    border-color: color-mix(in srgb, var(--color-brand-primary) 30%, var(--color-industrial-outline));
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--color-brand-primary), transparent);
+    opacity: 0.7;
+  }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-industrial-text-muted);
+  }
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-industrial-text);
+  }
+
+  /* ── Form fields (defines the previously-missing .industrial-input) */
+  .field,
+  .industrial-input {
+    width: 100%;
+    background-color: var(--color-industrial-surface-high);
+    color: var(--color-industrial-text);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-control);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .field::placeholder,
+  .industrial-input::placeholder {
+    color: color-mix(in srgb, var(--color-industrial-text-muted) 55%, transparent);
+  }
+  .field:focus,
+  .industrial-input:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--color-brand-primary) 60%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+  }
+  .field:disabled,
+  .industrial-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ── Buttons ───────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.05s ease;
+  }
+  .btn:active {
+    transform: translateY(0.5px) scale(0.99);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.6875rem;
+  }
+  .btn-primary {
+    background-color: var(--color-brand-primary);
+    color: var(--color-brand-on-primary);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-brand-primary) 90%, white);
+  }
+  .btn-secondary {
+    background-color: var(--color-industrial-surface-high);
+    border-color: var(--color-industrial-outline);
+    color: var(--color-industrial-text);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-industrial-surface-highest);
+    border-color: color-mix(in srgb, var(--color-brand-primary) 35%, var(--color-industrial-outline));
+  }
+  .btn-ghost {
+    background-color: transparent;
+    border-color: var(--color-industrial-outline);
+    color: var(--color-industrial-text-muted);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-industrial-surface-high);
+    color: var(--color-industrial-text);
+  }
+  .btn-danger {
+    background-color: color-mix(in srgb, var(--color-status-error) 12%, transparent);
+    border-color: color-mix(in srgb, var(--color-status-error) 35%, transparent);
+    color: var(--color-status-error);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-status-error) 20%, transparent);
+  }
+
+  /* ── Status badges ─────────────────────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid;
+    border-radius: var(--radius-badge);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.6;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .badge-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+  }
+  .badge-success { border-color: color-mix(in srgb, var(--color-status-success) 30%, transparent); color: var(--color-status-success); background-color: color-mix(in srgb, var(--color-status-success) 8%, transparent); }
+  .badge-success .badge-dot { background-color: var(--color-status-success); }
+  .badge-warning { border-color: color-mix(in srgb, var(--color-status-warning) 30%, transparent); color: var(--color-status-warning); background-color: color-mix(in srgb, var(--color-status-warning) 8%, transparent); }
+  .badge-warning .badge-dot { background-color: var(--color-status-warning); }
+  .badge-error { border-color: color-mix(in srgb, var(--color-status-error) 30%, transparent); color: var(--color-status-error); background-color: color-mix(in srgb, var(--color-status-error) 8%, transparent); }
+  .badge-error .badge-dot { background-color: var(--color-status-error); }
+  .badge-info { border-color: color-mix(in srgb, var(--color-brand-primary) 30%, transparent); color: var(--color-brand-primary); background-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent); }
+  .badge-info .badge-dot { background-color: var(--color-brand-primary); }
+  .badge-neutral { border-color: color-mix(in srgb, var(--color-industrial-outline) 80%, transparent); color: var(--color-industrial-text-muted); background-color: color-mix(in srgb, var(--color-industrial-surface-highest) 50%, transparent); }
+  .badge-neutral .badge-dot { background-color: var(--color-industrial-text-muted); }
+
+  /* ── Modal scaffolding ─────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: color-mix(in srgb, var(--color-industrial-surface-lowest) 70%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .modal-card {
+    background-color: var(--color-industrial-surface);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-pop);
+  }
+
+  /* ── Auth card (login / forgot / reset / unauthorized) ─────────── */
+  .auth-card {
+    width: 100%;
+    background-color: var(--color-industrial-surface);
+    border: 1px solid var(--color-industrial-outline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-pop);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Utility hooks referenced across the app (were undefined before) */
+  .custom-scrollbar { overflow: auto; }
+  .custom-datatable { width: 100%; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PRIMEREACT THEME ALIGNMENT
+   Unlayered on purpose: PrimeReact's stylesheet is unlayered, so these
+   must be unlayered too (and index.css is imported AFTER it in layout)
+   to win the cascade. Aligns lara-dark-blue to our exact palette,
+   fonts, radii and the brand-primary accent.
+   ════════════════════════════════════════════════════════════════ */
+/* Apply Plex to PrimeReact TEXT only — never touch icon elements. */
+.p-component {
+  font-family: var(--font-sans);
+}
+.p-inputtext,
+.p-dropdown-label,
+.p-multiselect-label,
+.p-button,
+.p-paginator {
+  font-family: var(--font-sans);
+}
+/* Preserve the primeicons glyph font on icon elements (SVG p-icons unaffected). */
+.pi {
+  font-family: "primeicons" !important;
+}
+
+/* DataTable */
+.p-datatable {
+  background: transparent;
+  font-size: 0.75rem;
+}
+/* Cap table height: large page sizes (e.g. 50 rows) scroll INSIDE the table
+   instead of stretching the page. Shows ~10 rows then scrolls; header pinned. */
+.p-datatable-wrapper,
+.p-datatable .p-datatable-wrapper {
+  max-height: min(32rem, 62vh);
+  overflow: auto;
+}
+.p-datatable .p-datatable-thead > tr > th {
+  /* opaque so scrolling rows don't bleed through the pinned header */
+  background: var(--color-industrial-surface-high) !important;
+  color: var(--color-industrial-text-muted) !important;
+  border-color: var(--color-industrial-outline) !important;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center !important;
+  padding: 0.625rem 0.75rem !important;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+/* Column header label centered + aligned with its data */
+.p-datatable .p-datatable-thead > tr > th .p-column-header-content {
+  justify-content: center !important;
+  gap: 0.35rem;
+}
+.p-datatable .p-datatable-tbody > tr {
+  background: transparent !important;
+  color: var(--color-industrial-text) !important;
+  transition: background-color 0.15s ease;
+}
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: color-mix(in srgb, var(--color-industrial-outline) 35%, transparent) !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 0.5rem 0.75rem !important;
+}
+/* Center the inner content of cells too (overrides per-cell text-left/right
+   utilities so titles line up with their data, as requested). */
+.p-datatable .p-datatable-tbody > tr > td > * {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  justify-content: center !important;
+}
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: color-mix(in srgb, var(--color-industrial-surface-highest) 35%, transparent) !important;
+}
+.p-datatable .p-datatable-tbody > tr.p-highlight {
+  background: color-mix(in srgb, var(--color-brand-primary) 10%, transparent) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-datatable .p-sortable-column:hover {
+  background: color-mix(in srgb, var(--color-industrial-surface-highest) 30%, transparent) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-datatable .p-sortable-column.p-highlight,
+.p-datatable .p-sortable-column .p-sortable-column-icon {
+  color: var(--color-brand-primary) !important;
+}
+.p-datatable .p-column-resizer { border-color: var(--color-industrial-outline); }
+.p-datatable .p-datatable-emptymessage > td {
+  color: var(--color-industrial-text-muted) !important;
+  text-align: center;
+}
+
+/* Paginator — compact & consistent. lara defaults every control to 3rem;
+   we bring ALL of them (nav buttons, page buttons, report, rpp dropdown)
+   to one tidy height so the rows-per-page selector stops towering. */
+.p-paginator {
+  background: transparent !important;
+  border: none !important;
+  color: var(--color-industrial-text-muted) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.6875rem;
+  padding: 0.5rem 0.75rem !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+}
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-last,
+.p-paginator .p-paginator-pages .p-paginator-page {
+  min-width: 2.25rem !important;
+  height: 2.25rem !important;
+  margin: 0 1px !important;
+  border-radius: var(--radius-control) !important;
+  color: var(--color-industrial-text-muted) !important;
+}
+.p-paginator .p-paginator-first:not(.p-disabled):hover,
+.p-paginator .p-paginator-prev:not(.p-disabled):hover,
+.p-paginator .p-paginator-next:not(.p-disabled):hover,
+.p-paginator .p-paginator-last:not(.p-disabled):hover,
+.p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover {
+  background: var(--color-industrial-surface-highest) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background: var(--color-brand-primary) !important;
+  color: var(--color-brand-on-primary) !important;
+}
+.p-paginator .p-paginator-current {
+  height: 2.25rem !important;
+  min-width: auto !important;
+  margin: 0 0.25rem !important;
+  color: var(--color-industrial-text-muted) !important;
+}
+.p-paginator .p-paginator-element .p-icon,
+.p-paginator .p-paginator-element svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+/* The rows-per-page dropdown was the giant one (lara forces 3rem). */
+.p-paginator .p-dropdown {
+  height: 2.25rem !important;
+  min-width: auto !important;
+  margin-left: 0.5rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: var(--radius-control) !important;
+}
+.p-paginator .p-dropdown .p-dropdown-label {
+  padding: 0 0.25rem 0 0.6rem !important;
+  font-size: 0.75rem !important;
+  display: flex !important;
+  align-items: center !important;
+  font-family: var(--font-mono) !important;
+}
+.p-paginator .p-dropdown .p-dropdown-trigger {
+  width: 1.75rem !important;
+}
+
+/* Inputs / dropdowns / multiselect */
+.p-inputtext,
+.p-dropdown,
+.p-multiselect,
+.p-inputnumber-input {
+  background: var(--color-industrial-surface-high) !important;
+  color: var(--color-industrial-text) !important;
+  border-color: var(--color-industrial-outline) !important;
+  border-radius: var(--radius-control) !important;
+}
+.p-inputtext:enabled:focus,
+.p-dropdown:not(.p-disabled).p-focus,
+.p-multiselect:not(.p-disabled).p-focus {
+  border-color: color-mix(in srgb, var(--color-brand-primary) 60%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 18%, transparent) !important;
+}
+.p-dropdown-panel,
+.p-multiselect-panel,
+.p-column-filter-overlay {
+  background: var(--color-industrial-surface) !important;
+  border: 1px solid var(--color-industrial-outline) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-pop) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-dropdown-items .p-dropdown-item,
+.p-multiselect-items .p-multiselect-item {
+  color: var(--color-industrial-text) !important;
+}
+.p-dropdown-items .p-dropdown-item:hover,
+.p-multiselect-items .p-multiselect-item:hover {
+  background: var(--color-industrial-surface-highest) !important;
+}
+.p-dropdown-items .p-dropdown-item.p-highlight,
+.p-multiselect-items .p-multiselect-item.p-highlight {
+  background: color-mix(in srgb, var(--color-brand-primary) 16%, transparent) !important;
+  color: var(--color-brand-primary) !important;
+}
+
+/* Checkbox (multiselect / filters) */
+.p-checkbox .p-checkbox-box {
+  border-color: var(--color-industrial-outline) !important;
+  background: var(--color-industrial-surface-high) !important;
+  border-radius: 4px !important;
+}
+.p-checkbox .p-checkbox-box.p-highlight {
+  background: var(--color-brand-primary) !important;
+  border-color: var(--color-brand-primary) !important;
+}
+.p-checkbox .p-checkbox-box.p-highlight .p-checkbox-icon {
+  color: var(--color-brand-on-primary) !important;
+}
+
+/* ── Column filters: MultiSelect controls in headers + filter menu ─── */
+.p-multiselect {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 2rem !important;
+}
+.p-multiselect .p-multiselect-label {
+  padding: 0.3rem 0.6rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  color: var(--color-industrial-text) !important;
+}
+.p-multiselect .p-multiselect-label.p-placeholder {
+  color: var(--color-industrial-text-muted) !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+}
+.p-multiselect .p-multiselect-trigger {
+  width: 1.75rem !important;
+  color: var(--color-industrial-text-muted) !important;
+}
+.p-multiselect .p-multiselect-token {
+  background: color-mix(in srgb, var(--color-brand-primary) 14%, transparent) !important;
+  color: var(--color-brand-primary) !important;
+  border-radius: var(--radius-badge) !important;
+  padding: 0.05rem 0.4rem !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+}
+
+/* Panel header: search box + select-all + close */
+.p-multiselect-panel .p-multiselect-header,
+.p-dropdown-panel .p-dropdown-header {
+  background: var(--color-industrial-surface-high) !important;
+  border-bottom: 1px solid var(--color-industrial-outline) !important;
+  border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
+  padding: 0.6rem 0.7rem !important;
+  gap: 0.5rem !important;
+}
+.p-multiselect-panel .p-multiselect-filter-container .p-inputtext,
+.p-dropdown-panel .p-dropdown-filter {
+  background: var(--color-industrial-surface) !important;
+  border-color: var(--color-industrial-outline) !important;
+  border-radius: var(--radius-control) !important;
+  font-size: 0.75rem !important;
+  padding: 0.35rem 0.6rem !important;
+}
+.p-multiselect-panel .p-multiselect-filter-container .p-multiselect-filter-icon,
+.p-dropdown-panel .p-dropdown-filter-icon,
+.p-multiselect-panel .p-multiselect-close {
+  color: var(--color-industrial-text-muted) !important;
+}
+.p-multiselect-panel .p-multiselect-close:hover {
+  background: var(--color-industrial-surface-highest) !important;
+  color: var(--color-industrial-text) !important;
+  border-radius: var(--radius-control) !important;
+}
+.p-multiselect-panel .p-multiselect-items,
+.p-dropdown-panel .p-dropdown-items {
+  padding: 0.3rem !important;
+}
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+  padding: 0.5rem 0.6rem !important;
+  font-size: 0.78rem !important;
+  border-radius: var(--radius-control) !important;
+  margin: 0.1rem 0 !important;
+  gap: 0.55rem !important;
+}
+
+/* Column header filter funnel / clear buttons */
+.p-column-filter-menu-button,
+.p-column-filter-clear-button {
+  width: 1.6rem !important;
+  height: 1.6rem !important;
+  color: var(--color-industrial-text-muted) !important;
+  border-radius: var(--radius-control) !important;
+}
+.p-column-filter-menu-button:hover,
+.p-column-filter-clear-button:hover {
+  background: var(--color-industrial-surface-highest) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-column-filter-menu-button-active,
+.p-column-filter-menu-button-open {
+  background: color-mix(in srgb, var(--color-brand-primary) 16%, transparent) !important;
+  color: var(--color-brand-primary) !important;
+}
+.p-column-filter-overlay .p-column-filter-buttonbar {
+  padding: 0.6rem 0.7rem !important;
+  gap: 0.5rem !important;
+}
+.p-column-filter-overlay .p-column-filter-buttonbar .p-button {
+  font-size: 0.7rem !important;
+  border-radius: var(--radius-control) !important;
+}
+
+/* Buttons (PrimeReact) aligned to the design-system palette */
+.p-button {
+  background: var(--color-brand-primary) !important;
+  border-color: var(--color-brand-primary) !important;
+  color: var(--color-brand-on-primary) !important;
+  border-radius: var(--radius-control) !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s !important;
+}
+.p-button:enabled:hover {
+  background: color-mix(in srgb, var(--color-brand-primary) 90%, white) !important;
+  border-color: color-mix(in srgb, var(--color-brand-primary) 90%, white) !important;
+}
+.p-button.p-button-outlined {
+  background: transparent !important;
+  color: var(--color-brand-primary) !important;
+  border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent) !important;
+}
+.p-button.p-button-text {
+  background: transparent !important;
+  color: var(--color-brand-primary) !important;
+  border-color: transparent !important;
+}
+.p-button.p-button-secondary {
+  background: var(--color-industrial-surface-high) !important;
+  border-color: var(--color-industrial-outline) !important;
+  color: var(--color-industrial-text) !important;
+}
+.p-button.p-button-danger {
+  background: color-mix(in srgb, var(--color-status-error) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--color-status-error) 35%, transparent) !important;
+  color: var(--color-status-error) !important;
+}
+.p-button:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 25%, transparent) !important;
+}
+.p-inputtextarea {
+  background: var(--color-industrial-surface-high) !important;
+  color: var(--color-industrial-text) !important;
+  border-color: var(--color-industrial-outline) !important;
+  border-radius: var(--radius-control) !important;
+}
+
+/* Dialog & overlays */
+.p-dialog {
+  background: var(--color-industrial-surface) !important;
+  border: 1px solid var(--color-industrial-outline) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-pop) !important;
+}
+.p-dialog .p-dialog-header,
+.p-dialog .p-dialog-content,
+.p-dialog .p-dialog-footer {
+  background: transparent !important;
+  color: var(--color-industrial-text) !important;
+  border-color: var(--color-industrial-outline) !important;
+}
+.p-dialog-mask.p-component-overlay {
+  background: color-mix(in srgb, var(--color-industrial-surface-lowest) 70%, transparent) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* Stepper accent */
+.p-stepper .p-stepper-action .p-stepper-number {
+  background: var(--color-industrial-surface-high) !important;
+  color: var(--color-industrial-text-muted) !important;
+  border-color: var(--color-industrial-outline) !important;
+}
+.p-stepper .p-highlight .p-stepper-number {
+  background: var(--color-brand-primary) !important;
+  color: var(--color-brand-on-primary) !important;
+}
+
+/* Tooltips / images preview */
+.p-image-preview-indicator { background: color-mix(in srgb, var(--color-industrial-surface-lowest) 50%, transparent) !important; }

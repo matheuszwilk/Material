@@ -1,0 +1,61 @@
+datasource db {
+  provider = "postgresql"
+  schemas  = ["public", "auth"] // Define os dois schemas, mas o Prisma só mexerá no que mapearmos
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"] // Ativa o suporte a múltiplos schemas do Prisma
+  output          = "./generated/client" // 👈 Define uma pasta local explícita para o seu projeto
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean
+  image         String?
+  role          String    @default("user")
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
+  @@schema("auth") // 🔒 ISOLA ESTA TABELA DENTRO DO SCHEMA AUTH
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+  @@schema("auth") // 🔒 ISOLA ESTA TABELA DENTRO DO SCHEMA AUTH
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+  @@schema("auth") // 🔒 ISOLA ESTA TABELA DENTRO DO SCHEMA AUTH
+}

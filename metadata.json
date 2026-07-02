@@ -1,0 +1,6 @@
+{
+  "name": "mps",
+  "description": "Packaging Optimization System",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}
